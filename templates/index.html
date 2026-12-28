@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile Card Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            max-width: 400px;
+            margin: auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ccc;
+        }
+
+        input, textarea, button {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #536dfe;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .card {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .card img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        #message {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>User Profile Card Generator</h2>
+
+    <form id="profileForm">
+        <input type="text" id="name" placeholder="Enter your name" required>
+
+        <textarea id="bio" placeholder="Enter your bio" required></textarea>
+
+        <input type="url" id="image_url" placeholder="Enter image URL" required>
+
+        <button type="submit">Create Profile</button>
+    </form>
+
+    <p id="message"></p>
+
+    <div class="card" id="profileCard">
+        <img id="profileImage" src="" alt="Profile Image">
+        <h3 id="profileName"></h3>
+        <p id="profileBio"></p>
+    </div>
+</div>
+
+<script>
+document.getElementById("profileForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        name: document.getElementById("name").value,
+        bio: document.getElementById("bio").value,
+        image_url: document.getElementById("image_url").value
+    };
+
+    const message = document.getElementById("message");
+    const card = document.getElementById("profileCard");
+
+    try {
+        const response = await fetch("/profile", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error);
+        }
+
+        document.getElementById("profileName").textContent = result.name;
+        document.getElementById("profileBio").textContent = result.bio;
+        document.getElementById("profileImage").src = result.image_url;
+
+        card.style.display = "block";
+        message.textContent = "";
+
+    } catch (error) {
+        card.style.display = "none";
+        message.textContent = error.message;
+    }
+});
+</script>
+
+</body>
+</html>
